@@ -56,21 +56,51 @@ thistime = "14:20" # time for execution
 
 
 
+def _parse_date(text):
+  try:
+    return datetime.strptime(text.strip(), "%Y-%m-%d").date()
+  except Exception:
+    return None
+
 def hasRunToday():
   if not os.path.exists(LAST_RUN_FILE):
     return False
 
   try:
     with open(LAST_RUN_FILE, "r") as f:
-      last_date = f.read().strip()
-      return last_date == datetime.now().strftime("%Y-%m-%d")
+      lines = [ln.strip() for ln in f if ln.strip()]
+    if not lines:
+      return False
+    # Format YYYY-MM-DD
+    last_date_str = lines[-1].split("|")[0].strip()
+    last_date = _parse_date(last_date_str)
+    return last_date == datetime.now().date()
   except Exception:
     return False
 
 def recordRunToday():
   try:
-    with open(LAST_RUN_FILE, "w") as f:
-      f.write(datetime.now().strftime("%Y-%m-%d"))
+    today = datetime.now().date()
+    days = 0
+    need_newline = False
+    if os.path.exists(LAST_RUN_FILE):
+      with open(LAST_RUN_FILE, "r") as f:
+        content = f.read()
+      lines = [ln.strip() for ln in content.splitlines() if ln.strip()]
+      if lines:
+        last_date_str = lines[-1].split("|")[0].strip()
+        last_date = _parse_date(last_date_str)
+        if last_date:
+          delta = (today - last_date).days
+          days = delta if delta >= 0 else 0
+      if content and not content.endswith("\n"):
+        need_newline = True
+        
+    # log mode
+    with open(LAST_RUN_FILE, "a") as f:
+      if need_newline:
+        f.write("\n")
+      f.write(f"{today.strftime('%Y-%m-%d')} | {days} dias corridos\n")
   except Exception as e:
     print(f"{AMARILLO}[!]: cannot save last_run.txt: {e}{RESET}")
 
