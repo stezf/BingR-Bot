@@ -100,7 +100,7 @@ def recordRunToday():
     with open(LAST_RUN_FILE, "a") as f:
       if need_newline:
         f.write("\n")
-      f.write(f"{today.strftime('%Y-%m-%d')} | {days} dias corridos\n")
+      f.write(f"{today.strftime('%Y-%m-%d')} | {days} days runned\n")
   except Exception as e:
     print(f"{AMARILLO}[!]: cannot save last_run.txt: {e}{RESET}")
 
